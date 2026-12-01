@@ -4,9 +4,11 @@ Run AI completions, structured extraction, image generation, RAG pipelines, and 
 
 ## Authentication
 
-All tasks require a `provider` object that selects the LLM backend and carries its credentials. Set `modelName` on each concrete provider (or each nested provider when using `Fallback`). Available providers: `OpenAI`, `Anthropic`, `GoogleGemini`, `GoogleVertexAI`, `AzureOpenAI`, `Ollama`, `MistralAI`, `AmazonBedrock`, `GitHubModels`, `HuggingFace`, `LocalAI`, `OciGenAI`, `OpenRouter`, `DeepSeek`, `HuaweiMaaS`, `Cohere`, `Fallback`, `DashScope`, `WatsonxAI`, `WorkersAI`, `ZhiPuAI`, `DockerModel`, `Langdock`, `Onnx`, and `OpenAICompliantProvider` for any OpenAI-compatible endpoint.
+All tasks require a `provider` object that selects the LLM backend and carries its credentials. Set `modelName` on each concrete provider (or each nested provider when using `Fallback`). Available providers: `OpenAI`, `Anthropic`, `GoogleGemini`, `GoogleVertexAI`, `AzureOpenAI`, `Ollama`, `MistralAI`, `AmazonBedrock`, `GitHubModels`, `HuggingFace`, `LocalAI`, `OciGenAI`, `OpenRouter`, `AimlApi`, `DeepSeek`, `HuaweiMaaS`, `Cohere`, `Fallback`, `DashScope`, `WatsonxAI`, `WorkersAI`, `ZhiPuAI`, `DockerModel`, `Langdock`, `Onnx`, and `OpenAICompliantProvider` for any OpenAI-compatible endpoint.
 
 `HuaweiMaaS` connects to Huawei Cloud ModelArts Studio through its OpenAI-compatible chat API. Set `apiKey` and `modelName`, and optionally override `baseUrl`. The default endpoint is `https://api-ap-southeast-1.modelarts-maas.com/openai/v1`. This API is currently supported only in the CN-Hong Kong region, and API keys must match the region and endpoint. Image generation and embeddings are not supported by this provider implementation.
+
+`AimlApi` connects to [AI/ML API](https://aimlapi.com) through its OpenAI-compatible API. Set `apiKey` and `modelName` (a catalog ID such as `openai/gpt-4.1-mini`). The default endpoint is `https://api.aimlapi.com/v1`; chat, embedding and image models are supported.
 
 `Langdock` reaches OpenAI/Azure OpenAI-backed models via `modelFamily: OPENAI` (default) or Claude models via `modelFamily: ANTHROPIC` — set `apiKey`, `modelFamily`, and `region` (`EU` default or `US`). Embeddings always use the OpenAI route (use a workspace key with the Embedding API scope if your key is refused); image generation is unsupported. Use `langdock.ListModels` to discover valid `modelName` values for a given family.
 
@@ -42,7 +44,7 @@ All tasks that generate text accept a `configuration` object (`ChatConfiguration
 
 `rag.Search` retrieves matching chunks from an embedding store — set `query` (required), `maxResults` (required), `minScore` (required), `provider` (required), and `embeddings` (required). Set `fetchType` to control output (default `NONE`; use `FETCH`, `FETCH_ONE`, or `STORE` to surface results). The output includes `results`, `uri`, and `size`.
 
-`rag.ChatCompletion` runs a retrieval-augmented chat — set `prompt` (required) and `chatProvider` (required, the LLM). Configure retrieval via `embeddings` and `embeddingProvider`, or provide `contentRetrievers` (a list of `EmbeddingStoreRetriever`, `FirecrawlWebSearch`, or `TavilyWebSearch` retriever objects). Control retrieval with `contentRetrieverConfiguration` (defaults: `maxResults` 3, `minScore` 0.0). Optionally set `systemMessage`, `tools`, `memory`, and `chatConfiguration`.
+`rag.ChatCompletion` runs a retrieval-augmented chat — set `prompt` (required) and `chatProvider` (required, the LLM). Configure retrieval via `embeddings` and `embeddingProvider`, or provide `contentRetrievers` (a list of `EmbeddingStoreRetriever`, `FirecrawlWebSearch`, `TavilyWebSearch`, or `AimlApiWebSearch` retriever objects). Control retrieval with `contentRetrieverConfiguration` (defaults: `maxResults` 3, `minScore` 0.0). Optionally set `systemMessage`, `tools`, `memory`, and `chatConfiguration`.
 
 ### Agent
 
@@ -96,6 +98,7 @@ Configure `tools` on chat and agent tasks with one of these subtypes:
 - **TavilyWebSearch** — set `apiKey` (required)
 - **CodeExecution** — set `apiKey` (required, RapidAPI key for Judge0)
 - **FirecrawlWebSearch** — set `apiKey` (required); optionally set `scrapeContent: true` to return each result page as Markdown
+- **AimlApiWebSearch** — set `apiKey` (required, the same AI/ML API key as the `AimlApi` provider); optionally set `maxResults` (1 to 20) and `includeDomains`
 - **GoogleCustomWebSearch** — set `apiKey` and `csi` (Custom Search Engine ID, both required)
 - **KestraFlow** / **KestraTask** — invoke other Kestra flows or tasks as tools. For `KestraFlow`, optional `allowedFlows` restricts execution to exact `namespace` and `flowId` pairs; all other selections, including cross-pair combinations, are rejected. This also applies to predefined flows. Omitting `allowedFlows` keeps execution unrestricted.
 - **AIAgent** — call a nested AI agent as a tool (sub-agent delegation); set `name`, `description`, and `provider`
